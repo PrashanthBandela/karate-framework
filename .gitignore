@@ -1,0 +1,14 @@
+# helm
+**/charts/*
+**/Chart.lock
+# macos
+.DS_Store
+# ide
+/.idea
+/.vscode
+# terraform
+# js
+node_modules
+# ?
+*.iml
+target
