@@ -4,7 +4,7 @@ Feature: Test User API
     * karate.log('Feature: Test User API')
     * url apiURL
     * call read('classpath:helperFeatures/common.feature')
-    * def name = 'hardwareandro-'+random_string(10)
+    * def name = 'employee-'+random_string(10)
 
 
   Scenario: Get all employee data

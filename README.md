@@ -88,7 +88,7 @@ karate-framework/
 │           ├── helperFeatures/common.feature # Reusable Karate helpers
 │           └── testData/
 │               ├── data.Json               # Employee request body
-│               └── images.png              # Sample image fixture; not used by current tests
+│               └── images.png              # Generic image fixture; not used by current tests
 └── target/                                 # Generated build output; created when run
 ```
 
