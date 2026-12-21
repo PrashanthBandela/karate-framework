@@ -15,7 +15,7 @@
     </appender>
 
     <!-- change log level to OFF to disable the karate logs -->
-    <logger name="com.intuit.karate" level="INFO"/>
+    <logger name="io.karatelabs" level="INFO"/>
     <logger name="karate.org.thymeleaf" level="OFF"/>
 
     <root level="info">

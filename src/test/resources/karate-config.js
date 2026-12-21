@@ -4,7 +4,7 @@ function fn() {
 
     if (env === 'dev' || env == null) {
         var config = {
-            apiURL: 'http://dummy.restapiexample.com/api/v1/'
+            apiURL: 'https://api.predic8.de/shop/v2'
         }
         /*
         * use below config if you want to run a test globally like tokenGenerator
@@ -12,9 +12,12 @@ function fn() {
         //config.authToken = karate.callSingle('classpath:helperFeatures/tokenGenerator.feature', config).authToken
     } else if (env === 'qa') {
         var config = {
-            apiURL: 'http://dummy.restapiexample.com/api/v1/'
+            apiURL: 'https://api.predic8.de/shop/v2'
         }
         //config.authToken = karate.callSingle('classpath:helperFeatures/tokenGenerator.feature', config).authToken
+    }
+    if (karate.properties['apiURL']) {
+        config.apiURL = karate.properties['apiURL'];
     }
     return config;
 }

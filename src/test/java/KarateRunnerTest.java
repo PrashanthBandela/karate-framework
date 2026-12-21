@@ -1,16 +1,17 @@
-import com.intuit.karate.Results;
-import com.intuit.karate.Runner;
-import com.intuit.karate.junit5.Karate;
+import io.karatelabs.core.Runner;
+import io.karatelabs.core.SuiteResult;
 import net.masterthought.cucumber.Configuration;
 import net.masterthought.cucumber.ReportBuilder;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,14 +20,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class KarateRunnerTest {
     @Test
     public void testParallel() throws IOException {
-        Results results = Runner.path("classpath:feature/")
+        SuiteResult results = Runner.path("classpath:feature/")
                 // enable tags here if needed
                 //.tags("@debug")
                 .outputCucumberJson(true)
                 .parallel(16);
-        KarateRunnerTest.generateReport(results.getReportDir());
-        KarateRunnerTest.mergedJsonReport();
-        assertEquals(0, results.getFailCount(), results.getErrorMessages());
+        KarateRunnerTest.generateReport(results.getReportDir().toString());
+        KarateRunnerTest.mergedJsonReport(results.getReportDir());
+        assertEquals(0, results.getScenarioFailedCount(), String.join("\n", results.getErrors()));
     }
 
     public static void generateReport(String karateOutputPath) {
@@ -38,30 +39,26 @@ public class KarateRunnerTest {
         reportBuilder.generateReports();
     }
 
-    public static void writeToFile(String path, String content) throws IOException {
-        BufferedWriter writer = new BufferedWriter(new FileWriter(path));
-        writer.write(content);
-        writer.close();
-    }
-
-    public static String[] services() {
-        // Add feature files to merge to one Json report
-        return new String[]{"testAPI"};
-    }
-
-    public static void mergedJsonReport() throws IOException {
-        StringBuilder mergedJson = new StringBuilder("{}");
-        for (int servicesCount = 0; servicesCount < KarateRunnerTest.services().length; servicesCount++) {
-            try {
-                InputStream is = new FileInputStream("target/karate-reports/feature." + KarateRunnerTest.services()[servicesCount] + ".json");
-                String jsonToString = IOUtils.toString(is, StandardCharsets.UTF_8);
-                jsonToString = jsonToString.substring(jsonToString.indexOf("[") + 1, jsonToString.lastIndexOf("]"));
-                mergedJson.append(",").append(jsonToString);
-            } catch (Exception e) {
-                System.out.println(e.getClass() + " - " + KarateRunnerTest.services()[servicesCount] + " json report not found");
+    public static void mergedJsonReport(Path reportDir) throws IOException {
+        Collection<File> files = FileUtils.listFiles(reportDir.resolve("cucumber-json").toFile(), new String[]{"json"}, true);
+        if (files.isEmpty()) {
+            throw new IOException("No Cucumber JSON reports found in " + reportDir);
+        }
+        List<File> sortedFiles = new ArrayList<>(files);
+        sortedFiles.sort(Comparator.comparing(File::getName));
+        List<String> features = new ArrayList<>();
+        for (File file : sortedFiles) {
+            String json = Files.readString(file.toPath(), StandardCharsets.UTF_8).trim();
+            if (!json.startsWith("[") || !json.endsWith("]")) {
+                throw new IOException("Expected a JSON array in " + file);
+            }
+            String content = json.substring(1, json.length() - 1).trim();
+            if (!content.isEmpty()) {
+                features.add(content);
             }
         }
-        KarateRunnerTest.writeToFile("target/karateMergedReport.json", "[" + mergedJson + "]");
+        Files.writeString(Path.of("target", "karateMergedReport.json"),
+                "[" + String.join(",", features) + "]", StandardCharsets.UTF_8);
     }
 
    /* @Karate.Test

@@ -4,174 +4,106 @@
 
 **Readable API tests. Reusable building blocks. Actionable reports.**
 
-A Java and Maven starter framework for testing REST APIs with [Karate](https://github.com/karatelabs/karate).
+A Java and Maven starter framework for testing the [Predic8 Fruit Shop API](https://api.predic8.de/api-docs/ui/fruit-shop-api-v2-2-0) with [Karate](https://github.com/karatelabs/karate).
 
-![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
-![Karate](https://img.shields.io/badge/Karate-1.4.1-FF6B35)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Karate](https://img.shields.io/badge/Karate-2.1.5-FF6B35)
 ![Maven](https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven&logoColor=white)
-![JUnit](https://img.shields.io/badge/Runner-JUnit%205-25A162?logo=junit5&logoColor=white)
-
-[Quick start](#quick-start) &nbsp;|&nbsp; [Architecture](#architecture) &nbsp;|&nbsp; [Test catalog](#test-catalog) &nbsp;|&nbsp; [Reports](#reports--logs) &nbsp;|&nbsp; [Troubleshooting](#troubleshooting)
+![JUnit](https://img.shields.io/badge/Runner-JUnit%206-25A162?logo=junit5&logoColor=white)
 
 </div>
 
----
+## Prerequisites
 
-## At a glance
+- JDK 21 or later configured as `JAVA_HOME`.
+- Maven 3.8.1 or later on `PATH`.
+- Network access to Maven repositories and `https://api.predic8.de`.
 
-This project exercises the [Dummy REST API Example](https://dummy.restapiexample.com/) employee endpoints using Karate feature files. Maven runs a JUnit 5 entry point, which executes the features in parallel and produces Karate and Cucumber reports.
+The tests call a **live, shared third-party demo API**. They create, update and delete products, create and update vendors, and create, purchase and cancel orders for existing demo customers. Predic8 states that its demo data resets automatically; vendor and order records may remain until reset because the API does not expose a delete operation for them. Do not send sensitive data.
 
-> **Before you run:** This is a live, third-party demo API, not a local mock. Internet access and API availability are required. The suite sends real HTTP requests, including POST requests, and uses an unencrypted `http://` URL. Do not send sensitive data to it.
+## Run
 
-## Quick start
+From the project directory:
 
-### 1. Prerequisites
-
-- **JDK 17** configured as `JAVA_HOME`; the Maven compiler targets Java 17.
-- **Maven 3.8.1 or later** available on `PATH`. There is no Maven wrapper in this repository.
-- Network access to Maven repositories for dependencies and to the demo API for tests.
-- An IDE such as IntelliJ IDEA is optional; a Karate plugin can help with feature-file editing.
-
-Confirm your tools:
-
-```shell
-java -version
-mvn -version
-```
-
-### 2. Clone and run
-
-```shell
-git clone https://github.com/PrashanthBandela/karate-framework.git
-cd karate-framework
+```powershell
 mvn clean test
 ```
 
-The default environment is `dev`. Maven downloads dependencies on the first run. A nonzero exit indicates a build or test failure; see [Troubleshooting](#troubleshooting) for known limitations of this example suite.
+Run only the main Fruit Shop suite with `mvn test "-Dtest=KarateRunnerTest"`. The default `dev` and `-Denv=qa` configurations both use `https://api.predic8.de/shop/v2`.
 
-### 3. Explore the results
+To target a compatible test server instead, set the `apiURL` system property, for example `mvn test "-DapiURL=http://localhost:8080/shop/v2"`. Only use a server where these write operations are permitted.
 
-Open `target/karate-reports/karate-summary.html` for the Karate report or `target/cucumber-html-reports/overview-features.html` for the Cucumber report. Reports are generated during the test run and are not committed.
+### Authenticated image upload
+
+The positive image-upload test is skipped unless `FRUIT_SHOP_AUTHORIZATION` is set to a valid Authorization header value for the demo API. Obtain credentials from the API provider; do not commit them. For example, set the environment variable securely in your shell and run:
+
+```powershell
+mvn test "-Dtest=AuthenticatedUploadTest"
+```
+
+The test creates its own product, uploads an image, reads the image and deletes the product on success. A failure before deletion can leave that product until the demo resets. The main suite independently checks that an upload without Authorization is rejected.
+
+The existing optional `AccessToken.otp()` TOTP utility reads the `TOTP_SECRET` Java system property. `DecodeJWT.decodeJWT(token, index)` decodes a JWT segment; it does not verify its signature or authenticity. Neither utility is required by the Fruit Shop scenarios.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A["mvn test"] --> B["JUnit 5: KarateRunnerTest"]
-    B --> C["Karate runner<br/>classpath:feature/ · 16 threads"]
-    C --> D["karate-config.js<br/>environment and API URL"]
-    C --> E["testAPI.feature<br/>employee API scenarios"]
-    E --> F["common.feature<br/>shared JavaScript helpers"]
-    E --> G["testData/data.Json<br/>request fixture"]
-    E --> H["Public employee API<br/>GET and POST over HTTP"]
-    B --> I["target/<br/>Karate + Cucumber reports"]
-    J["Java utilities<br/>AccessToken · DecodeJWT"] -. "available for feature files" .-> E
+    A["mvn test"] --> B["JUnit 6 / Maven Surefire"]
+    B --> C["KarateRunnerTest"]
+    B --> D["AuthenticatedUploadTest<br/>only with credentials"]
+    C --> E["Karate feature suites"]
+    E --> F["Overview / Products / Vendors"]
+    E --> G["Customers / Orders"]
+    D --> H["Authenticated image upload"]
+    E --> I["karate-config.js<br/>API URL and environment"]
+    H --> I
+    F --> J["Predic8 Fruit Shop API<br/>live HTTPS service"]
+    G --> J
+    H --> J
+    C --> K["Karate, Cucumber and merged JSON reports"]
+    D --> L["Authenticated upload report"]
+    M["OpenAPI YAML snapshot"] -. "documents" .-> J
 ```
 
-The Java utilities are available to features, but the current employee scenarios do not call them. The fixture is referenced with different capitalization in the feature; see the [case-sensitivity note](#troubleshooting).
+## API specification and coverage
 
-### Project layout
+- [Swagger UI supplied by Predic8](https://api.predic8.de/api-docs/ui/fruit-shop-api-v2-2-0)
+- [OpenAPI YAML supplied by Predic8](https://api.predic8.de/api-docs/fruit-shop-api-v2-2-0)
+- [OpenAPI YAML snapshot in this project](src/test/resources/openapi/fruit-shop-api-v2-2-0.yaml)
 
-```text
-karate-framework/
-├── pom.xml                                 # Dependencies, Java version and Maven plugins
-├── src/
-│   ├── main/java/javaFiles/
-│   │   ├── AccessToken.java                 # Optional TOTP generator
-│   │   └── DecodeJWT.java                  # Optional JWT segment decoder
-│   └── test/
-│       ├── java/KarateRunnerTest.java       # Parallel runner and report generation
-│       └── resources/
-│           ├── karate-config.js            # Environment and base URL
-│           ├── logback-test.xml            # Console and file logging
-│           ├── feature/testAPI.feature     # Employee API scenarios
-│           ├── helperFeatures/common.feature # Reusable Karate helpers
-│           └── testData/
-│               ├── data.Json               # Employee request body
-│               └── images.png              # Generic image fixture; not used by current tests
-└── target/                                 # Generated build output; created when run
-```
-
-### How a run flows
-
-1. Maven Surefire discovers `KarateRunnerTest`.
-2. The runner executes features under `classpath:feature/` with up to **16 threads** and enables Cucumber JSON output.
-3. Each scenario loads `karate-config.js`, then its feature background calls `common.feature` and creates a randomized name.
-4. The scenarios send requests and assert responses. The runner generates reports and fails the JUnit test if Karate reports failures.
-
-## Test catalog
-
-All four scenarios live in [`testAPI.feature`](src/test/resources/feature/testAPI.feature). Each checks HTTP **200** and response `status == 'success'`; they do not validate the full response schema or compare returned employee fields.
-
-| Scenario | Requests | What it exercises |
+| Feature | Positive coverage | Negative coverage |
 |---|---|---|
-| **Get all employee data** | `GET employees` | Retrieves the employee collection and checks the success status. |
-| **Create new record in database** | `POST create` | Sends a generated name with salary `123` and age `24`; checks the success status. |
-| **Get a single employee data** | `GET employee/24` | Requests employee ID `24`, checks the success status, and prints the response. |
-| **Create new record in database and get the employee data** | `POST create` → `GET employee/{id}` | Reads a JSON request fixture, extracts `data.id` from the create response, then requests that ID and checks both success statuses. |
+| `overview.feature` | Overview, API documentation, Swagger UI redirect | Unknown route |
+| `products.feature` | List/filter, create, get, update, patch, delete and image retrieval | Invalid product/pagination, missing products and images, upload without Authorization |
+| `vendors.feature` | List, create, get, update, associate and list products | Invalid input and missing vendor operations |
+| `customers.feature` | List/get customers and customer orders | Invalid pagination and missing customers |
+| `orders.feature` | List/get orders, create order, order items, purchase and cancel | Invalid pagination and missing orders |
+| `authenticated/image-upload.feature` | Authenticated image upload and retrieval | Requires credentials and is skipped when absent |
 
-The last scenario depends on both the fixture path and the API's behavior after creation. The suite has **no active cleanup**, and a successful POST response does not itself prove that the public demo API persists a record for the subsequent GET.
+The public API may change independently of this project. At the time of implementation, a nonexistent customer's orders endpoint returned an empty list with HTTP 200; the test records that observed behavior. The API's `/swagger-ui` endpoint returns a redirect whose target was unavailable; use the Predic8 Swagger UI link above instead.
 
-## Run commands
+## Project layout
 
-Run these from the repository root:
+- `pom.xml`: dependencies, Java version and Maven plugins.
+- `src/test/resources/feature/`: Fruit Shop scenarios.
+- `src/test/resources/authenticated/`: credential-gated image upload scenario.
+- `src/test/resources/openapi/`: checked-in OpenAPI snapshot.
+- `src/test/resources/karate-config.js`: environment and API URL.
+- `src/test/resources/helperFeatures/common.feature`: shared JavaScript helpers.
+- `src/main/java/javaFiles/`: optional TOTP and JWT utilities.
 
-| Purpose | Command |
+## Reports and troubleshooting
+
+The runner executes feature scenarios in parallel and generates:
+
+| Output | Location |
 |---|---|
-| Clean build and run the complete suite | `mvn clean test` |
-| Run without cleaning previous output | `mvn test` |
-| Select the JUnit runner explicitly | `mvn test "-Dtest=KarateRunnerTest"` |
-| Run with the dev configuration | `mvn clean test "-Denv=dev"` |
-| Run with the QA configuration | `mvn clean test "-Denv=qa"` |
+| Karate HTML | `target/karate-reports/karate-summary.html` |
+| Cucumber HTML | `target/cucumber-html-reports/overview-features.html` |
+| Merged Cucumber JSON | `target/karateMergedReport.json` |
+| Authenticated upload Karate HTML | `target/karate-upload-reports/karate-summary.html` |
+| Test log | `target/karate.log` |
+| Maven results | `target/surefire-reports/` |
 
-In an IDE, import the project as Maven and run `KarateRunnerTest`, or create a Maven run configuration with `clean test` as the command line.
-
-The runner currently selects the entire `feature/` directory; it does not expose a documented command-line selector for individual scenarios. To experiment with tags, add tags to scenarios and enable/configure the commented `.tags(...)` call in `KarateRunnerTest`. The merged-report helper also has a fixed list of feature names, so keep `services()` in sync when adding or renaming features.
-
-## Configuration
-
-[`karate-config.js`](src/test/resources/karate-config.js) reads the Java system property **`env`**, not `karate.env`. If omitted, it selects `dev`.
-
-| `-Denv` | Current `apiURL` |
-|---|---|
-| omitted or `dev` | `http://dummy.restapiexample.com/api/v1/` |
-| `qa` | `http://dummy.restapiexample.com/api/v1/` |
-
-Both named environments currently point to the same API. To target a different service, edit the appropriate `apiURL` in `karate-config.js`; there is no separate base-URL command-line override implemented. Other environment names are not configured. Authentication setup in that file is commented out and references a feature that is not present.
-
-## Shared helpers and test data
-
-[`common.feature`](src/test/resources/helperFeatures/common.feature) is marked `@ignore` so it is used as a called helper rather than a standalone test. It defines `random_string`, `dateGenerator` (epoch milliseconds offset by days), `timestamp`, `b64encode_str` (URL-safe Base64 without padding), `randomUUID`, and `sleep`. The employee feature currently uses `random_string` in its background.
-
-The sample request fixture [`data.Json`](src/test/resources/testData/data.Json) contains a name, salary and age. The fourth scenario reads it through the classpath; correct the capitalization described below before running on a case-sensitive filesystem.
-
-Optional Java utilities in `src/main/java/javaFiles/`:
-
-- **`AccessToken.otp()`** generates a TOTP using the `TOTP_SECRET` Java system property. No current scenario calls it; supply a secret securely if you integrate it, and do not commit secrets.
-- **`DecodeJWT.decodeJWT(token, index)`** Base64-decodes the selected JWT segment (`0` header, `1` payload, `2` signature). Decoding does **not** verify the token's signature or authenticity. No current scenario calls it.
-
-## Reports & logs
-
-| Output | Location | Details |
-|---|---|---|
-| Karate HTML | `target/karate-reports/karate-summary.html` | Feature and scenario results, including request/response details. |
-| Cucumber HTML | `target/cucumber-html-reports/overview-features.html` | Report generated from Karate's Cucumber JSON output. |
-| Merged JSON | `target/karateMergedReport.json` | Custom merge of the feature reports listed in `services()`; starts with an empty object and is not a standard unmodified Cucumber export. |
-| Test log | `target/karate.log` | File logging configured by `logback-test.xml`; logs also appear in the console. |
-| Maven test results | `target/surefire-reports/` | JUnit/Surefire results for the runner. |
-
-The custom merge logs missing feature JSON files and continues, so inspect its contents and console output before relying on it. Reports and logs can contain request and response data; handle them appropriately.
-
-## Troubleshooting
-
-| Symptom | What to check |
-|---|---|
-| Fixture cannot be found | The feature reads `classpath:testData/data.json`, but the tracked file is named `data.Json`. These names match on typical Windows filesystems but **not** on case-sensitive filesystems. Make the feature reference and filename match exactly before running there. |
-| HTTP errors, unexpected status, or create-then-get failure | Check connectivity and the public API's availability, rate limits and data behavior. The service is outside this project's control and may not persist created records. |
-| Wrong environment or missing configuration | Use `-Denv=dev` or `-Denv=qa`; `-Dkarate.env` is not what this project's configuration reads. Both configured environments currently use the same URL. |
-| `mvn` or Java not found / compilation fails | Install Maven and a JDK, check `PATH` and `JAVA_HOME`, and confirm Maven is using JDK 17 with `mvn -version`. |
-| Reports missing or incomplete | Check the console for an earlier build failure and for missing JSON report messages. The runner's hard-coded `services()` list must match feature filenames for the custom merge. |
-
-## Extending the suite
-
-Add a `.feature` file under `src/test/resources/feature/`, use `apiURL` from the configuration, and put reusable behavior in `helperFeatures/` or request fixtures in `testData/`. Add meaningful status and response assertions. If the feature should appear in the custom merged JSON, add its filename without `.feature` to `services()` in `KarateRunnerTest`.
+Reports may contain request and response data; handle them appropriately. If tests fail, check API availability, connectivity, demo resets and `mvn -version`. For the authenticated test, check the supplied credentials and whether JUnit reported it as skipped.
