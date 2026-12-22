@@ -11,6 +11,10 @@ A Java and Maven starter framework for testing the [Predic8 Fruit Shop API](http
 ![Maven](https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven&logoColor=white)
 ![JUnit](https://img.shields.io/badge/Runner-JUnit%206-25A162?logo=junit5&logoColor=white)
 
+### [VIEW THE LIVE KARATE REPORT](https://prashanthbandela.github.io/karate-framework/)
+
+[![View Karate report](https://img.shields.io/badge/VIEW_LIVE-KARATE_REPORT-FF6B35?style=for-the-badge&logo=githubpages&logoColor=white)](https://prashanthbandela.github.io/karate-framework/)
+
 </div>
 
 ## Prerequisites
@@ -107,3 +111,11 @@ The runner executes feature scenarios in parallel and generates:
 | Maven results | `target/surefire-reports/` |
 
 Reports may contain request and response data; handle them appropriately. If tests fail, check API availability, connectivity, demo resets and `mvn -version`. For the authenticated test, check the supplied credentials and whether JUnit reported it as skipped.
+
+The **Karate tests** GitHub Actions workflow runs manually in the protected
+`integration` environment because the suite modifies the shared demo API. It
+does not pass image-upload credentials. It uploads the available reports even
+on test failure and publishes the native Karate report from default-branch
+manual runs. Enable **Settings → Pages → Source: GitHub Actions** before the
+first deployment. Karate's native report preserves scenario steps and HTTP
+details; Pages can be public, so use only non-sensitive test data.
