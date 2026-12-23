@@ -1,20 +1,24 @@
 name: Karate tests
 
 on:
+  # The suite modifies shared API data, so runs must be started manually.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  tests:
+  karate-tests-and-report:
+    name: Run Karate tests and prepare report
     runs-on: ubuntu-latest
     environment: integration
     outputs:
       pages_upload: ${{ steps.pages.outcome }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -43,9 +47,11 @@ jobs:
         with:
           path: target/karate-reports/
 
-  deploy:
-    needs: tests
-    if: ${{ always() && !cancelled() && needs.tests.outputs.pages_upload == 'success' }}
+  # A report can be published after test failure if it was generated.
+  deploy-karate-report:
+    name: Deploy Karate report to GitHub Pages
+    needs: karate-tests-and-report
+    if: ${{ always() && !cancelled() && needs.karate-tests-and-report.outputs.pages_upload == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

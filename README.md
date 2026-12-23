@@ -112,10 +112,15 @@ The runner executes feature scenarios in parallel and generates:
 
 Reports may contain request and response data; handle them appropriately. If tests fail, check API availability, connectivity, demo resets and `mvn -version`. For the authenticated test, check the supplied credentials and whether JUnit reported it as skipped.
 
-The **Karate tests** GitHub Actions workflow runs manually in the protected
-`integration` environment because the suite modifies the shared demo API. It
-does not pass image-upload credentials. It uploads the available reports even
-on test failure and publishes the native Karate report from default-branch
-manual runs. Enable **Settings → Pages → Source: GitHub Actions** before the
-first deployment. Karate's native report preserves scenario steps and HTTP
-details; Pages can be public, so use only non-sensitive test data.
+### GitHub Actions workflow
+
+[`karate-tests.yml`](.github/workflows/karate-tests.yml) runs via **Actions →
+Karate tests → Run workflow** because the suite modifies the shared demo API.
+The `karate-tests-and-report` job runs Maven in the `integration` environment
+without image-upload credentials and uploads available reports as the
+`karate-test-results` artifact, even after test failure. Approve the environment
+if required. The `deploy-karate-report` job publishes a generated native
+report from default-branch manual runs, including after failed tests. Enable
+**Settings → Pages → Source: GitHub Actions** before the first deployment.
+Karate's report preserves scenario steps and HTTP details; Pages can be public,
+so use only non-sensitive test data.
