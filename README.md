@@ -13,15 +13,17 @@ A Java and Maven starter framework for testing the [Predic8 Fruit Shop API](http
 [![Karate tests](https://github.com/PrashanthBandela/karate-framework/actions/workflows/karate-tests.yml/badge.svg)](https://github.com/PrashanthBandela/karate-framework/actions/workflows/karate-tests.yml)
 [![GitHub Pages report](https://img.shields.io/badge/GitHub%20Pages-Report-222?logo=github)](https://prashanthbandela.github.io/karate-framework/)
 
-### [VIEW THE LIVE KARATE REPORT](https://prashanthbandela.github.io/karate-framework/)
-
-[![View Karate report](https://img.shields.io/badge/VIEW_LIVE-KARATE_REPORT-FF6B35?style=for-the-badge&logo=githubpages&logoColor=white)](https://prashanthbandela.github.io/karate-framework/)
+### [View the live Karate report](https://prashanthbandela.github.io/karate-framework/)
 
 </div>
+
+---
 
 ## Prerequisites
 
 - Network access to Maven repositories and `https://api.predic8.de`.
+
+---
 
 ## Software used and installation
 
@@ -36,6 +38,8 @@ Install Java and Maven, open a new terminal, and verify `java -version` and
 `mvn -version` before running the test command below.
 
 The tests call a **live, shared third-party demo API**. They create, update and delete products, create and update vendors, and create, purchase and cancel orders for existing demo customers. Predic8 states that its demo data resets automatically; vendor and order records may remain until reset because the API does not expose a delete operation for them. Do not send sensitive data.
+
+---
 
 ## Run
 
@@ -61,6 +65,8 @@ The test creates its own product, uploads an image, reads the image and deletes 
 
 The existing optional `AccessToken.otp()` TOTP utility reads the `TOTP_SECRET` Java system property. `DecodeJWT.decodeJWT(token, index)` decodes a JWT segment; it does not verify its signature or authenticity. Neither utility is required by the Fruit Shop scenarios.
 
+---
+
 ## Architecture
 
 ```mermaid
@@ -82,6 +88,8 @@ flowchart TD
     M["OpenAPI YAML snapshot"] -. "documents" .-> J
 ```
 
+---
+
 ## API specification and coverage
 
 - [Swagger UI supplied by Predic8](https://api.predic8.de/api-docs/ui/fruit-shop-api-v2-2-0)
@@ -99,6 +107,8 @@ flowchart TD
 
 The public API may change independently of this project. At the time of implementation, a nonexistent customer's orders endpoint returned an empty list with HTTP 200; the test records that observed behavior. The API's `/swagger-ui` endpoint returns a redirect whose target was unavailable; use the Predic8 Swagger UI link above instead.
 
+---
+
 ## Project layout
 
 - `pom.xml`: dependencies, Java version and Maven plugins.
@@ -108,6 +118,8 @@ The public API may change independently of this project. At the time of implemen
 - `src/test/resources/karate-config.js`: environment and API URL.
 - `src/test/resources/helperFeatures/common.feature`: shared JavaScript helpers.
 - `src/main/java/javaFiles/`: optional TOTP and JWT utilities.
+
+---
 
 ## Reports and troubleshooting
 
