@@ -10,6 +10,8 @@ A Java and Maven starter framework for testing the [Predic8 Fruit Shop API](http
 ![Karate](https://img.shields.io/badge/Karate-2.1.5-FF6B35)
 ![Maven](https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven&logoColor=white)
 ![JUnit](https://img.shields.io/badge/Runner-JUnit%206-25A162?logo=junit5&logoColor=white)
+[![Karate tests](https://github.com/PrashanthBandela/karate-framework/actions/workflows/karate-tests.yml/badge.svg)](https://github.com/PrashanthBandela/karate-framework/actions/workflows/karate-tests.yml)
+[![GitHub Pages report](https://img.shields.io/badge/GitHub%20Pages-Report-222?logo=github)](https://prashanthbandela.github.io/karate-framework/)
 
 ### [VIEW THE LIVE KARATE REPORT](https://prashanthbandela.github.io/karate-framework/)
 
