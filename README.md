@@ -21,9 +21,19 @@ A Java and Maven starter framework for testing the [Predic8 Fruit Shop API](http
 
 ## Prerequisites
 
-- JDK 21 or later configured as `JAVA_HOME`.
-- Maven 3.8.1 or later on `PATH`.
 - Network access to Maven repositories and `https://api.predic8.de`.
+
+## Software used and installation
+
+| Software | What it does here | Install |
+| --- | --- | --- |
+| Java 21 JDK | Compiles and runs the test framework. | Download a JDK from [Eclipse Temurin](https://adoptium.net/temurin/releases/), set `JAVA_HOME`, and add its `bin` folder to `PATH`. |
+| Apache Maven 3.8.1+ | Builds the project, downloads dependencies, and starts the test runner. | Follow the [Maven installation guide](https://maven.apache.org/install.html), add Maven's `bin` folder to `PATH`, and verify with `mvn -version`. |
+| Karate | Reads the feature files, sends API requests, and checks responses. | Karate is declared in `pom.xml` and Maven installs it automatically; no separate download is required. |
+| JUnit 6 | Discovers and runs the Karate test suites. | JUnit is also managed by `pom.xml`; no separate install is required. |
+
+Install Java and Maven, open a new terminal, and verify `java -version` and
+`mvn -version` before running the test command below.
 
 The tests call a **live, shared third-party demo API**. They create, update and delete products, create and update vendors, and create, purchase and cancel orders for existing demo customers. Predic8 states that its demo data resets automatically; vendor and order records may remain until reset because the API does not expose a delete operation for them. Do not send sensitive data.
 
